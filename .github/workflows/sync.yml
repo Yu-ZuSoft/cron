@@ -1,0 +1,26 @@
+name: Sync All Forks
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install GitHub CLI
+        run: |
+          sudo apt update
+          sudo apt install gh -y
+
+      - name: Authenticate
+        run: |
+          echo "${{ secrets.GH_TOKEN }}" | gh auth login --with-token
+
+      - name: Sync forks
+        run: |
+          for repo in $(gh repo list Yu-ZuSoft --fork --json name -q '.[].name'); do
+            echo "Syncing $repo"
+            gh repo sync Yu-ZuSoft/$repo --force
+          done
